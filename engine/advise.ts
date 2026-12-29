@@ -10,7 +10,7 @@ import type { Item, Model, Space, StepId, Tip } from './types.ts';
 export type Mood = 'idle' | 'listening' | 'thinking' | 'voice' | 'research' | 'review' | 'analyse' | 'reading' | 'speaking' | 'streaming' | 'error' | 'asleep';
 export type Now = { space: Space | null; model: Model | null; step: StepId | 'home'; sql: string; item?: Item; error?: string; mode?: 'live' | 'listening' };
 export type Advice = { mood: Mood; say: string; tips: Tip[]; asks: string[]; /** The tip that is already in what it says. */ lead?: Tip };
-export type Reply = { text: string[]; code?: string; sql?: string; button?: string; go?: StepId; sure: boolean };
+export type Reply = { text: string[]; code?: string; sql?: string; button?: string; go?: StepId; sure: boolean; /** Matched only by a word or two, so the AI should answer when it is on. */ loose?: boolean };
 const list = (a: string[]) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`), low = (s: string) => s.toLowerCase();
 
 /** What the companion says right now, and what it thinks you may want to ask next. It changes as you type. */
@@ -124,7 +124,7 @@ export function reply(q: string, n: Now): Reply {
   if (/what (?:should i do )?next|do next/.test(t)) { const next = s.items.find((i) => !i.result?.rows.length); if (!b) return { text: ['Let me read the request first.'], go: 'request', sure: true }; return next ? { text: [`Answer this one: ${next.ask.title}`], go: 'query', sure: true } : !s.report ? { text: ['Every question has an answer. Look at the charts, then draft the report.'], go: 'visualize', sure: true } : { text: ['Your report is drafted. Practice the hard questions before the meeting.'], go: 'present', sure: true }; }
   if (named && /what (?:does|is|do)|how (?:is|do|are)|mean|worked out|calculat|defin/.test(t)) { const x = named, r = x.ratio?.map((y) => low(metricOf(m, y).name)); return { text: [x.about, ...(r ? [`Divide ${r[0]} by ${r[1]}.`] : [])], ...(x.row ? { code: `${x.how === 'avg' ? 'AVG' : x.how === 'count' ? 'COUNT(DISTINCT' : 'SUM'}${x.how === 'count' ? ` ${x.row})` : `(${x.row})`}` } : {}), sure: true }; }
   const g = TERMS.find(([r]) => r.test(q)); if (g) return say(g[1]);
-  const x = back(q, s, m); if (x.points.length) return { text: x.points, sure: true };
+  const x = back(q, s, m); if (x.points.length) return { text: x.points, sure: true, loose: true };
   return { text: ['I cannot answer that from this work. Try one of the questions below, or name a measure or a table.'], sure: false };
 }
 export { splits };

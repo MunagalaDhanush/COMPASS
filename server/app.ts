@@ -12,6 +12,8 @@ class Refused extends Error { readonly status: number; constructor(status: numbe
 /** What went wrong with the AI service, in words a user can act on. */
 function explain(error: unknown): Refused {
   const status = (error as { statusCode?: number })?.statusCode;
+  // Only the kind of failure is logged, never the question or the work.
+  console.error('AI request failed', status ?? (error as Error)?.name ?? 'unknown');
   if (status === 401 || (status === 400 && /api key/i.test(String((error as Error).message)))) return new Refused(502, 'The AI key was not accepted.');
   if (status === 403) return new Refused(502, 'The AI service refused the request.');
   if (status === 404) return new Refused(502, 'This AI model is not available any more.');
