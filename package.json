@@ -1,0 +1,55 @@
+{
+  "name": "compass",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One workspace that follows a data analyst from the first request to the meeting",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"node --env-file-if-exists=.env --watch server/dev.ts\" \"vite\"",
+    "build": "tsc -p . && vite build",
+    "build:single": "vite build --mode single --outDir dist-single",
+    "build:vercel": "npm run build && node scripts/vercel.mjs",
+    "notices": "node scripts/notices.mjs",
+    "typecheck": "tsc -p .",
+    "test": "node --test tests/*.test.ts"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Dhanush Munagala",
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.149",
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@fontsource-variable/overpass": "^6.0.1",
+    "@fontsource-variable/overpass-mono": "^6.0.1",
+    "@lezer/highlight": "^1.2.5",
+    "ai": "^7.1.21",
+    "codemirror": "^6.0.2",
+    "pptxgenjs": "^4.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sql.js": "^1.17.0",
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/sql.js": "^1.16.1",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

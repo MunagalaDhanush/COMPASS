@@ -1,0 +1,30 @@
+import { useState } from 'react';
+import { toBrief } from '../../engine/brief.ts';
+import { metricOf, splits, spoken } from '../../engine/model.ts';
+import type { Ask, Space } from '../../engine/types.ts';
+import { Grow, Icon } from '../components/ui.tsx';
+import { item, note, readRequest } from '../lib/work.ts';
+import type { StepProps } from '../App.tsx';
+
+export function Request({ space: s, model: m, update, go }: StepProps) {
+  const [text, setText] = useState(s.request), [own, setOwn] = useState(''), b = s.brief, dirty = text.trim() !== s.request.trim(), work = s.items.some((i) => i.result);
+  const change = (id: string, patch: Partial<Ask>) => update((x) => ({ ...x, report: undefined, items: x.items.map((i) => (i.ask.id === id ? { ...item({ ...i.ask, ...patch }) } : i)) }));
+  const title = (a: Ask) => { const x = metricOf(m, a.metrics[0]).name.toLowerCase(), at = a.filters.length ? ` in ${a.filters.map(spoken).join(' and ')}` : '', by = a.by[0]; return by === 'month' ? `How did ${x}${at} move month by month?` : by ? `Which ${m.dims.find((d) => d.id === by)?.many ?? by} stand out for ${x}${at}?` : `What happened to ${x}${at}?`; };
+  function add() { if (own.trim().length < 3 || !b) return; const q = toBrief(own, m), main = metricOf(m, q.metric), t = own.toLowerCase(), by = /\b(?:month|trend|over time)\b/.test(t) ? 'month' : m.dims.find((d) => splits(m, main.id, d.id) && [d.name, d.many, ...d.words].some((w) => t.includes(w.toLowerCase())) && !q.filters.some((f) => f.dim === d.id))?.id, named = /\b(?:q[1-4]|quarter|month|year|20\d\d|since)\b/.test(t) && by !== 'month', id = `q${Math.max(0, ...s.items.map((i) => +i.ask.id.slice(1))) + 1}`;
+    update((x) => ({ ...x, report: undefined, items: [...x.items, item({ id, title: own.trim().replace(/^./, (c) => c.toUpperCase()), why: `I read this as ${main.name.toLowerCase()}${by ? ` by ${by === 'month' ? 'month' : m.dims.find((d) => d.id === by)!.name.toLowerCase()}` : ''}. Change it here if that is wrong.`, metrics: [main.id], by: by ? [by] : [], period: named ? q.period : b.period, compare: by === 'month' ? 'none' : b.compare, filters: q.filters.length ? q.filters : b.filters })], notes: [...x.notes, note('request', `Added a question: ${own.trim()}`, 'decided')] })); setOwn(''); }
+  return <>
+    <section className="panel message"><label htmlFor="ask-text"><h2>What management asked</h2></label><textarea id="ask-text" className="grow" rows={4} value={text} placeholder="Paste the email or chat message here" onChange={(e) => setText(e.target.value)} />
+      <div className="row end">{b && dirty && work && <span className="soft">Reading it again clears the results you have.</span>}<button type="button" className={`btn ${!b || dirty ? 'solid' : 'quiet'}`} disabled={text.trim().length < 8} onClick={() => update((x) => readRequest({ ...x, request: text.trim() }, m))}>{b ? 'Read it again' : 'Read the request'}</button></div></section>
+    {b && <>
+      <section className="brief" aria-label="The brief"><div className="brief-goal"><h2>What they really want</h2><p>{b.goal}</p><dl><div><dt>Main measure</dt><dd>{metricOf(m, b.metric).name}</dd></div><div><dt>Period</dt><dd>{b.period.label}</dd></div><div><dt>Compared with</dt><dd>{b.compare === 'year' ? 'A year earlier' : b.compare === 'before' ? 'The period before' : 'Nothing'}</dd></div><div><dt>For</dt><dd>{b.audience}</dd></div>{b.due && <div><dt>Needed by</dt><dd className="cap">{b.due}</dd></div>}</dl></div>
+        {b.unclear.length > 0 && <div className="brief-ask"><h2>Check with them first</h2><ul>{b.unclear.map((u) => <li key={u.question}><strong>{u.question}</strong><span>{u.assume}</span></li>)}</ul></div>}</section>
+      <section><div className="head"><h2>Questions to answer</h2><p className="soft">Each one becomes a query and a page in the report.</p></div>
+        <ol className="questions">{s.items.map((i, n) => { const a = i.ask; return <li key={a.id} className="panel"><span className="no" aria-hidden="true">{n + 1}</span><div><h3>{a.title}</h3><p className="soft">{a.why}</p>
+          <div className="picks"><label>Measure<select value={a.metrics[0]} onChange={(e) => { const metrics = [e.target.value], by = a.by.filter((d) => splits(m, e.target.value, d)), filters = a.filters.filter((f) => splits(m, e.target.value, f.dim)), n2 = { ...a, metrics, by, filters }; change(a.id, { ...n2, title: title(n2) }); }}>{m.metrics.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+            <label>Split by<select value={a.by.join()} onChange={(e) => { const by = e.target.value ? e.target.value.split(',') : [], n2 = { ...a, by, compare: by.includes('month') ? 'none' as const : a.compare === 'none' ? b.compare : a.compare }; change(a.id, { ...n2, title: title(n2) }); }}><option value="">Nothing</option>{a.by.length > 1 && <option value={a.by.join()}>{a.by.map((d) => (d === 'month' ? 'Month' : m.dims.find((x) => x.id === d)?.name)).join(' and ')}</option>}{splits(m, a.metrics[0], 'month') && <option value="month">Month</option>}{m.dims.filter((d) => splits(m, a.metrics[0], d.id)).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label></div></div>
+          <button type="button" className="round" aria-label={`Remove: ${a.title}`} disabled={s.items.length < 2} onClick={() => update((x) => ({ ...x, report: undefined, items: x.items.filter((y) => y.ask.id !== a.id), now: x.now === a.id ? x.items.find((y) => y.ask.id !== a.id)!.ask.id : x.now }))}><Icon name="trash" /></button></li>; })}</ol>
+        <form className="add" onSubmit={(e) => { e.preventDefault(); add(); }}><Grow label="Add your own question" placeholder="Add your own question, such as “Which cities sell the most?”" value={own} onChange={setOwn} onEnter={add} /><button className="btn" disabled={own.trim().length < 3}><Icon name="plus" size={16} />Add</button></form></section>
+      <div className="onward"><button type="button" className="btn solid big" onClick={() => go('data')}>Find the data<Icon name="next" /></button></div></>}
+  </>;
+}
+export const ready = (s: Space) => !!s.brief && s.items.length > 0;

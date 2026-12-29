@@ -1,0 +1,14 @@
+export const HELP: { question: string; answer: string }[] = [
+  { question: 'What is COMPASS?', answer: 'A workspace for data analysts. It takes a request from management and goes with you through six steps: request, data, query, visualize, report and present. A companion follows along, warns you about mistakes and suggests the next move.' },
+  { question: 'Can I use my own data?', answer: 'Yes. Export your tables as CSV files and add them on the home page. COMPASS works out the column types, guesses how the files link together, and builds simple measures. Check its guesses in the Data step.' },
+  { question: 'Is my data uploaded?', answer: 'No. Your files are read in your browser, and the database runs there too. If AI is on and you ask something the companion cannot answer by itself, it sends your question, the names of tables and columns, and parts of the results you have run.' },
+  { question: 'Does it connect to Snowflake, Databricks or Power BI?', answer: 'Not directly yet. You can copy each query in the form that Snowflake, Databricks, Oracle, PostgreSQL or SQL Server uses, and download the measures, links and page plan for Power BI. Run them there and compare the first number with COMPASS.' },
+  { question: 'How does the companion know what I am doing?', answer: 'It reads the step you are on, the question, and the text in the editor each time it changes. It uses fixed rules for this, not AI, so it is quick and works offline.' },
+  { question: 'What do the checks after a query mean?', answer: 'COMPASS checks that every table and column exists, that no row is counted twice, that test and cancelled orders are left out, that the dates match the question, and that the parts add up to a total worked out separately.' },
+  { question: 'Can COMPASS change my data?', answer: 'No. It only runs queries that read. Anything that would add, change or delete is refused.' },
+  { question: 'Why does a report show “not in your results”?', answer: 'You typed a number that COMPASS cannot find in your results. It may be right, but check it before you share the report.' },
+  { question: 'How does meeting help work?', answer: 'After you confirm that everyone in the meeting agreed, your browser turns speech into text. When COMPASS hears a question, it shows what your results say about it and links to the query. You can also type the question. Nothing is recorded.' },
+  { question: 'What if my work does not cover a question?', answer: 'COMPASS says so and suggests an honest reply. It does not make up an answer.' },
+  { question: 'Which browsers can turn speech into text?', answer: 'Chrome, Edge and Safari usually can. Firefox usually cannot, so type your answer there.' },
+  { question: 'Where is my work saved?', answer: 'In this browser on this device. It does not follow you to another device, and clearing your browser data removes it.' },
+];
