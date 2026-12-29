@@ -10,6 +10,7 @@ const RULES = `You are the companion inside COMPASS, a workspace where a data an
 - Say only what a source says. Do not guess causes. If the sources do not answer the question, return no statements.
 - Write one to four short statements in plain words. Start with the direct answer.
 - Give each statement the number of the source that supports it and a quote copied word for word from that source, 3 to 25 words long.
+- To compare things, write one statement for each of them, with the same measure, and give each its own source.
 - Never work out a number yourself. Use a number only if it is in a source.
 - "next" holds up to two short follow-up questions that the sources can answer.
 - You cannot change anything. Never say that you did.

@@ -39,6 +39,11 @@ const where = (ask?: Ask) => (ask?.filters.length ? ` in ${ask.filters.map(spoke
 const than = (ask?: Ask) => (ask?.compare === 'year' ? 'a year earlier' : 'in the period before');
 const isGood = (x: Measure, way: string) => (x.metric?.good === 'none' || !x.metric || way === 'same' ? undefined : x.metric.good === way);
 
+/** One worked-out line for each group, so an answer can compare groups without doing sums. */
+export function groupLines(r: Result, m: Model, ask?: Ask, hidden = new Set<string>()): string[] {
+  const { keys, measures, time } = read(r, m); if (!keys.length || time || keys.some((k) => hidden.has(r.columns[k.at].toLowerCase()))) return [];
+  return r.rows.slice(0, 8).map((row) => `${keys.map((k) => label(row[k.at])).join(', ')}${where(ask)}, ${ask?.period.label ?? 'this period'}: ${measures.filter((x) => !hidden.has(r.columns[x.at].toLowerCase())).map((x) => { const d = x.before === undefined ? null : change(row[x.at], row[x.before], x.format); return `${x.name} was ${show(row[x.at], x.format)}${d ? `, ${d.text} ${d.way === 'same' ? 'as' : 'from'} ${show(row[x.before!], x.format)} ${than(ask)}` : ''}`; }).join('. ')}.`);
+}
 /** The plain facts in a result. Every number in them comes from the rows. */
 export function findings(r: Result, m: Model, ask?: Ask): Finding[] {
   const { keys, measures, time } = read(r, m), out: Finding[] = [], key = keys[0], x = measures[0]; if (!r.rows.length || !x) return out;
