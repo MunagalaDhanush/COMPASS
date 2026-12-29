@@ -79,6 +79,6 @@ test('a loose match lets the AI answer, and a clear one does not', () => {
 
 test('every group gets its own worked-out line', () => {
   const s = work(REQUESTS[0].text), i = s.items.find((x) => x.ask.by.includes('channel'))!, lines = groupLines(i.result!, model, i.ask);
-  assert.equal(lines.length, 3); const w = lines.find((x) => x.startsWith('Wholesale'))!; assert.match(w, /Profit was \$4,290, down 5\.9% from \$4,560 a year earlier/);
+  assert.equal(lines.length, 3); const w = lines.find((x) => x.includes('Wholesale'))!; assert.match(w, /Profit for Wholesale in the West was \$4,290, down 5\.9% from \$4,560 a year earlier/);
   assert.deepEqual(groupLines(i.result!, model, i.ask, new Set(['channel'])), []);
 });
